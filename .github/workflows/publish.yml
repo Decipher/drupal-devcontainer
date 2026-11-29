@@ -1,0 +1,106 @@
+name: Image
+
+# Builds the image for each PHP version and publishes it to GitHub Container
+# Registry as ghcr.io/decipher/drupal-devcontainer:<php>.
+#
+# A pull request builds and checks every image and publishes nothing. A push
+# to 1.0.x publishes them. The weekly run picks up updates to the base images,
+# the Debian packages and the features.
+on:
+  push:
+    branches: [1.0.x]
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/decipher/drupal-devcontainer
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: shellcheck --severity=warning .devcontainer/*.sh
+
+  # One job for each PHP version and architecture, on a runner of that
+  # architecture: under emulation the build takes far longer.
+  build:
+    needs: shellcheck
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # runCmd runs in a container started from the image just built, as its
+      # own user, so it checks what a new dev container has.
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        env:
+          PHP_VERSION: ${{ matrix.php }}
+        with:
+          imageName: ${{ env.IMAGE }}
+          imageTag: ${{ matrix.php }}-${{ matrix.arch }}
+          cacheFrom: ${{ env.IMAGE }}:${{ matrix.php }}-${{ matrix.arch }}
+          push: ${{ github.event_name != 'pull_request' && 'always' || 'never' }}
+          runCmd: |
+            set -e
+            # The base image sets PHP_VERSION to the full version, so the
+            # matrix value is named here rather than read from it.
+            php -r 'echo PHP_VERSION, PHP_EOL; exit(str_starts_with(PHP_VERSION, "${{ matrix.php }}.") ? 0 : 1);'
+            node --version | grep -q '^v22\.'
+            drupal-devcontainer-check
+
+  # One tag for both architectures, so each machine pulls its own.
+  manifest:
+    if: github.event_name != 'pull_request'
+    needs: build
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - env:
+          PHP: ${{ matrix.php }}
+        run: |
+          docker buildx imagetools create --tag "${IMAGE}:${PHP}" "${IMAGE}:${PHP}-amd64" "${IMAGE}:${PHP}-arm64"

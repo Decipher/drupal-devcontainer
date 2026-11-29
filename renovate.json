@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The tool versions pinned in install.sh",
+      "managerFilePatterns": ["/^\\.devcontainer/install\\.sh$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+_VERSION=(?<currentValue>\\S+)"],
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ]
+}

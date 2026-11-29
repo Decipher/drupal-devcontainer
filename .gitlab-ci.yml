@@ -1,0 +1,30 @@
+# The checks that can run without building an image: the shell scripts, and
+# the install script in each base image. GitHub Actions builds and publishes
+# the images themselves.
+stages: [lint, install]
+
+shellcheck:
+  stage: lint
+  image: koalaman/shellcheck-alpine:stable
+  script:
+    - shellcheck --severity=warning .devcontainer/*.sh
+
+json:
+  stage: lint
+  image: python:3-alpine
+  script:
+    # devcontainer.json allows comments, which JSON does not.
+    - python3 -c "import json, re; json.loads(re.sub(r'(?m)^\s*//.*$', '', open('.devcontainer/devcontainer.json').read()))"
+
+# The install script as the image build runs it, as root in the base image,
+# ending in the check of every tool it installs.
+install:
+  stage: install
+  image: mcr.microsoft.com/devcontainers/php:${PHP_VERSION}-bookworm
+  parallel:
+    matrix:
+      - PHP_VERSION: ['8.3', '8.4', '8.5']
+  script:
+    - bash .devcontainer/install.sh
+    # Again as the container's user, who has none of root's rights.
+    - su vscode -c 'drupal-devcontainer-check --base'
