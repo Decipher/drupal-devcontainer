@@ -26,3 +26,5 @@ install:
       - PHP_VERSION: ['8.3', '8.4', '8.5']
   script:
     - bash .devcontainer/install.sh
+    # Again as the container's user, who has none of root's rights.
+    - su vscode -c 'drupal-devcontainer-check --base'
