@@ -18,6 +18,8 @@ DRUPAL_VERSION=11 make build
 make test
 ```
 
+DevPod clones the module with your machine's credentials, and the container doesn't keep them. For a private remote, sign in again inside it with `gh auth login` or `glab auth login` before you fetch or push.
+
 There is one tag for each PHP version: `8.3`, `8.4` and `8.5`. Each is built for amd64 and arm64, and rebuilt every week.
 
 ## What it has
