@@ -42,10 +42,11 @@ for _ in $(seq 1 50); do
   curl -fs "http://127.0.0.1:$port/status" > /dev/null && break
   sleep 0.2
 done
-session="$(curl -fsS -H 'Content-Type: application/json' \
+answer="$(curl -sS -H 'Content-Type: application/json' \
   -d '{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--no-sandbox"]}}}}' \
-  "http://127.0.0.1:$port/session" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
-[ -n "$session" ] || fail "chromedriver started no Chromium session; see /tmp/chromedriver-check.log"
+  "http://127.0.0.1:$port/session")"
+session="$(printf '%s' "$answer" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
+[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(tail -20 /tmp/chromedriver-check.log)"
 curl -fsS -H 'Content-Type: application/json' -d '{"url":"data:text/html,<title>ok</title>"}' \
   "http://127.0.0.1:$port/session/$session/url" > /dev/null
 title="$(curl -fsS "http://127.0.0.1:$port/session/$session/title" | php -r 'echo json_decode(stream_get_contents(STDIN))->value;')"
