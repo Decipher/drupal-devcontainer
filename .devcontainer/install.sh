@@ -29,7 +29,7 @@ echo "==> System packages"
 # browser-start, on amd64 and arm64: Google Chrome has no Linux arm64 build.
 apt-get update
 apt-get install -y --no-install-recommends \
-  libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev \
+  libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev \
   sqlite3 chromium chromium-driver make
 rm -rf /var/lib/apt/lists/*
 

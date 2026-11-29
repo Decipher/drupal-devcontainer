@@ -9,6 +9,11 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 for extension in gd pdo_sqlite sodium pcov xdebug; do
   php -r "exit(extension_loaded('$extension') ? 0 : 1);" || fail "PHP has no $extension"
 done
+# Drupal 12 needs SQLite 3.45 or later, and PHP uses the system library.
+sqlite="$(php -r 'echo SQLite3::version()["versionString"];')"
+php -r 'exit(version_compare($argv[1], "3.45", ">=") ? 0 : 1);' "$sqlite" || fail "PHP's SQLite is $sqlite, and Drupal 12 needs 3.45 or later"
+echo "sqlite: $sqlite"
+
 # Xdebug is off: a PHP run prints no warning about a missing debugger. With
 # Xdebug off, ini_get() reads no mode at all, so the output is the test.
 noise="$(php -r '' 2>&1)"
