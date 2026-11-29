@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+#
+# Checks the image has every tool a module needs, and that Chromium answers a
+# WebDriver session. With --base it skips the tools features add.
+set -euo pipefail
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+for extension in gd pdo_sqlite sodium pcov xdebug; do
+  php -r "exit(extension_loaded('$extension') ? 0 : 1);" || fail "PHP has no $extension"
+done
+[ "$(php -r 'echo ini_get("xdebug.mode");')" = off ] || fail "Xdebug is not off"
+
+tools=(composer sqlite3 make chromium chromedriver cloudflared glab ahoy vale mise drupalorg)
+[ "${1:-}" = --base ] || tools+=(node npm gh claude)
+for tool in "${tools[@]}"; do
+  command -v "$tool" > /dev/null || fail "$tool is not on PATH"
+done
+
+php --version | head -1
+for tool in "${tools[@]}"; do
+  case "$tool" in
+    make | sqlite3) ;;
+    chromium) chromium --version ;;
+    *) printf '%s: %s\n' "$tool" "$("$tool" --version 2>&1 | head -1)" ;;
+  esac
+done
+
+# The real test of the browser: chromedriver starts Chromium headless, as
+# Eddy's browser-start and Drupal's WebDriver tests do, and reads a page.
+port=9515
+chromedriver --port="$port" > /tmp/chromedriver-check.log 2>&1 &
+driver=$!
+trap 'kill "$driver" 2>/dev/null || true' EXIT
+for _ in $(seq 1 50); do
+  curl -fs "http://127.0.0.1:$port/status" > /dev/null && break
+  sleep 0.2
+done
+session="$(curl -fsS -H 'Content-Type: application/json' \
+  -d '{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--no-sandbox"]}}}}' \
+  "http://127.0.0.1:$port/session" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
+[ -n "$session" ] || fail "chromedriver started no Chromium session; see /tmp/chromedriver-check.log"
+curl -fsS -H 'Content-Type: application/json' -d '{"url":"data:text/html,<title>ok</title>"}' \
+  "http://127.0.0.1:$port/session/$session/url" > /dev/null
+title="$(curl -fsS "http://127.0.0.1:$port/session/$session/title" | php -r 'echo json_decode(stream_get_contents(STDIN))->value;')"
+curl -fsS -X DELETE "http://127.0.0.1:$port/session/$session" > /dev/null
+[ "$title" = ok ] || fail "Chromium read the page title as '$title'"
+echo "chromium: answered a headless WebDriver session"

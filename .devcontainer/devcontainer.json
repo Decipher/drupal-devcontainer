@@ -1,0 +1,48 @@
+{
+  // The definition of ghcr.io/decipher/drupal-devcontainer. The publish
+  // workflow builds it once for each PHP version. Everything here, the
+  // features, the editor extensions and the commands below, is kept in the
+  // image's metadata, so a module needs no dev container file of its own.
+  "name": "Drupal module",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": { "PHP_VERSION": "${localEnv:PHP_VERSION:8.3}" }
+  },
+  "features": {
+    // 22 is what the module CI runs.
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // The workspace is often a bind mount, where git's file stat data is not
+  // reliable. Without this a rebase can stop on "local changes" in a clean
+  // tree. A command, not a script, as the module has no copy of a script.
+  "postCreateCommand": "git config --global core.checkStat minimal",
+  // Eddy's `make start` picks the first free port from 8000.
+  "portsAttributes": {
+    "8000-8099": { "label": "Drupal", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "andy-blum.drupal-smart-snippets",
+        "bmewburn.vscode-intelephense-client",
+        "ChrisChinchilla.vale-vscode",
+        "davidanson.vscode-markdownlint",
+        "EditorConfig.EditorConfig",
+        "github.vscode-github-actions",
+        "gitlab.vscode-gitlab-workflow",
+        "hverlin.mise-vscode",
+        "ikappas.phpcs",
+        "mblode.twig-language-2",
+        "neilbrayfield.php-docblocker",
+        "redhat.vscode-yaml",
+        "Stanislav.vscode-drupal",
+        "streetsidesoftware.code-spell-checker",
+        "xdebug.php-debug"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}
