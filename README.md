@@ -30,6 +30,7 @@ There is one tag for each PHP version: `8.3`, `8.4` and `8.5`. Each is built for
 - pcov for coverage, and Xdebug installed but off. Eddy's `make debug` turns it on
 - Node 22 with npm
 - Chromium and its chromedriver, for FunctionalJavascript tests. Chromium runs headless, as a container has no screen
+- The global Composer plugin `mglaman/composer-drupal-lenient`, so a Drupal 12 build works while a dev dependency doesn't allow Drupal 12 yet
 - `sqlite3`, `make`, Ahoy and mise
 - `gh`, `glab`, the [Drupal.org CLI](https://github.com/mglaman/drupalorg-cli) and `cloudflared`, for the tunnel Eddy opens with `CLOUDFLARE_TUNNEL=1`
 - Vale and Claude Code
