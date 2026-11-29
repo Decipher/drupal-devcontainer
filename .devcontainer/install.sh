@@ -49,10 +49,16 @@ rm -rf /tmp/pear
 printf 'xdebug.mode=off\n' > /usr/local/etc/php/conf.d/zz-xdebug-off.ini
 
 echo "==> Chromium without a screen"
-# A container has no display, and the tests do not pass --headless. Debian's
-# chromium script reads its flags from this directory, so the WebDriver
-# session gets them too.
-printf 'export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --headless=new"\n' > /etc/chromium.d/zz-headless
+# A container has no display, and the tests do not pass --headless.
+# chromedriver starts /usr/lib/chromium/chromium itself, past Debian's
+# wrapper and its flags, so the binary is moved aside and a shim that adds
+# the flag takes its place. dpkg-divert keeps the shim through upgrades.
+dpkg-divert --quiet --local --rename --divert /usr/lib/chromium/chromium.real --add /usr/lib/chromium/chromium
+cat > /usr/lib/chromium/chromium <<'SHIM'
+#!/bin/sh
+exec /usr/lib/chromium/chromium.real --headless=new "$@"
+SHIM
+chmod 0755 /usr/lib/chromium/chromium
 
 echo "==> cloudflared ${CLOUDFLARED_VERSION}"
 curl -fsSL -o /tmp/cloudflared.deb \

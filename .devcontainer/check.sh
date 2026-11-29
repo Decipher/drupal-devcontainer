@@ -46,7 +46,7 @@ answer="$(curl -sS -H 'Content-Type: application/json' \
   -d '{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--no-sandbox"]}}}}' \
   "http://127.0.0.1:$port/session")"
 session="$(printf '%s' "$answer" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
-[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(grep -iE "Launching|binary|exited|error|DISPLAY|headless" /tmp/chromedriver-check.log | head -20). Run alone: $(chromium --no-sandbox --dump-dom "data:text/html,ok" 2>&1 | tail -5)"
+[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(grep -iE "Launching|binary|exited|error|DISPLAY|headless" /tmp/chromedriver-check.log | head -20)"
 curl -fsS -H 'Content-Type: application/json' -d '{"url":"data:text/html,<title>ok</title>"}' \
   "http://127.0.0.1:$port/session/$session/url" > /dev/null
 title="$(curl -fsS "http://127.0.0.1:$port/session/$session/title" | php -r 'echo json_decode(stream_get_contents(STDIN))->value;')"
