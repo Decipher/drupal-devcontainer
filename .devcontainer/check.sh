@@ -35,7 +35,7 @@ done
 # The real test of the browser: chromedriver starts Chromium headless, as
 # Eddy's browser-start and Drupal's WebDriver tests do, and reads a page.
 port=9515
-chromedriver --port="$port" > /tmp/chromedriver-check.log 2>&1 &
+chromedriver --port="$port" --verbose --log-path=/tmp/chromedriver-check.log > /dev/null 2>&1 &
 driver=$!
 trap 'kill "$driver" 2>/dev/null || true' EXIT
 for _ in $(seq 1 50); do
@@ -46,7 +46,7 @@ answer="$(curl -sS -H 'Content-Type: application/json' \
   -d '{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--no-sandbox"]}}}}' \
   "http://127.0.0.1:$port/session")"
 session="$(printf '%s' "$answer" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
-[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(tail -20 /tmp/chromedriver-check.log)"
+[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(grep -iE "Launching|binary|exited|error|DISPLAY|headless" /tmp/chromedriver-check.log | head -20). Run alone: $(chromium --no-sandbox --dump-dom "data:text/html,ok" 2>&1 | tail -5)"
 curl -fsS -H 'Content-Type: application/json' -d '{"url":"data:text/html,<title>ok</title>"}' \
   "http://127.0.0.1:$port/session/$session/url" > /dev/null
 title="$(curl -fsS "http://127.0.0.1:$port/session/$session/title" | php -r 'echo json_decode(stream_get_contents(STDIN))->value;')"
