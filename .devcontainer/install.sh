@@ -20,6 +20,9 @@ MISE_VERSION=2026.11.14
 # renovate: datasource=github-releases depName=mglaman/drupalorg-cli
 DRUPALORG_VERSION=0.16.0
 
+# renovate: datasource=packagist depName=mglaman/composer-drupal-lenient
+LENIENT_VERSION=2.0.0
+
 ARCH="$(dpkg --print-architecture)"
 export DEBIAN_FRONTEND=noninteractive
 
@@ -92,6 +95,13 @@ echo "==> drupalorg ${DRUPALORG_VERSION}"
 curl -fsSL -o /usr/local/bin/drupalorg \
   "https://github.com/mglaman/drupalorg-cli/releases/download/${DRUPALORG_VERSION}/drupalorg.phar"
 chmod +x /usr/local/bin/drupalorg
+
+echo "==> composer-drupal-lenient ${LENIENT_VERSION}, for the container's user"
+# A Drupal 12 build of a module whose dev dependencies don't allow Drupal 12
+# yet needs this global plugin, as the module CI installs it. It reads the
+# allowed list from the module's composer.dev.json.
+su vscode -c "composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true \
+  && composer global require --no-interaction --quiet mglaman/composer-drupal-lenient:${LENIENT_VERSION}"
 
 echo "==> Checks"
 # Kept in the image, so a container can say what it has.

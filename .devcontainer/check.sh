@@ -28,6 +28,12 @@ for tool in "${tools[@]}"; do
   command -v "$tool" > /dev/null || fail "$tool is not on PATH"
 done
 
+# The lenient plugin is the container user's, so root has none.
+if [ "$(id -u)" != 0 ]; then
+  composer global show mglaman/composer-drupal-lenient > /dev/null 2>&1 || fail "composer-drupal-lenient is not installed for $(id -un)"
+  echo "composer-drupal-lenient: $(composer global show mglaman/composer-drupal-lenient 2>/dev/null | sed -n 's/^versions *: *//p')"
+fi
+
 php --version | head -1
 for tool in "${tools[@]}"; do
   case "$tool" in
