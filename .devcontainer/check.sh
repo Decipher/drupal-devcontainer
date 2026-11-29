@@ -35,18 +35,23 @@ done
 # The real test of the browser: chromedriver starts Chromium headless, as
 # Eddy's browser-start and Drupal's WebDriver tests do, and reads a page.
 port=9515
-chromedriver --port="$port" --verbose --log-path=/tmp/chromedriver-check.log > /dev/null 2>&1 &
+# A log of its own: the check runs as root while the image builds, and again
+# as the container's user, who could not write to a log root left behind.
+log="$(mktemp)"
+chromedriver --port="$port" --verbose --log-path="$log" > /dev/null 2>&1 &
 driver=$!
-trap 'kill "$driver" 2>/dev/null || true' EXIT
+trap 'kill "$driver" 2>/dev/null || true; rm -f "$log"' EXIT
+ready=
 for _ in $(seq 1 50); do
-  curl -fs "http://127.0.0.1:$port/status" > /dev/null && break
+  curl -fs "http://127.0.0.1:$port/status" > /dev/null && ready=1 && break
   sleep 0.2
 done
+[ -n "$ready" ] || fail "chromedriver did not start. Its log: $(tail -5 "$log")"
 answer="$(curl -sS -H 'Content-Type: application/json' \
   -d '{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{"args":["--no-sandbox"]}}}}' \
   "http://127.0.0.1:$port/session")"
 session="$(printf '%s' "$answer" | php -r 'echo json_decode(stream_get_contents(STDIN))->value->sessionId ?? "";')"
-[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(grep -iE "Launching|binary|exited|error|DISPLAY|headless" /tmp/chromedriver-check.log | head -20)"
+[ -n "$session" ] || fail "chromedriver started no Chromium session. It answered: $answer. Its log: $(grep -iE "Launching|binary|exited|error|DISPLAY|headless" "$log" | head -20)"
 curl -fsS -H 'Content-Type: application/json' -d '{"url":"data:text/html,<title>ok</title>"}' \
   "http://127.0.0.1:$port/session/$session/url" > /dev/null
 title="$(curl -fsS "http://127.0.0.1:$port/session/$session/title" | php -r 'echo json_decode(stream_get_contents(STDIN))->value;')"
