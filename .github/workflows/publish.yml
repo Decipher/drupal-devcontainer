@@ -76,7 +76,9 @@ jobs:
           push: ${{ github.event_name != 'pull_request' && 'always' || 'never' }}
           runCmd: |
             set -e
-            php -r 'exit(str_starts_with(PHP_VERSION, getenv("PHP_VERSION") . ".") ? 0 : 1);'
+            # The base image sets PHP_VERSION to the full version, so the
+            # matrix value is named here rather than read from it.
+            php -r 'echo PHP_VERSION, PHP_EOL; exit(str_starts_with(PHP_VERSION, "${{ matrix.php }}.") ? 0 : 1);'
             node --version | grep -q '^v22\.'
             drupal-devcontainer-check
 
