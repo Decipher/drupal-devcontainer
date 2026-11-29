@@ -9,7 +9,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 for extension in gd pdo_sqlite sodium pcov xdebug; do
   php -r "exit(extension_loaded('$extension') ? 0 : 1);" || fail "PHP has no $extension"
 done
-[ "$(php -r 'echo ini_get("xdebug.mode");')" = off ] || fail "Xdebug is not off"
+mode="$(php -r 'echo ini_get("xdebug.mode");' 2>&1)"
+[ "$mode" = off ] || fail "Xdebug mode is '$mode', not off. PHP reads: $(php --ini | tr '\n' ' ')"
 
 tools=(composer sqlite3 make chromium chromedriver cloudflared glab ahoy vale mise drupalorg)
 [ "${1:-}" = --base ] || tools+=(node npm gh claude)
