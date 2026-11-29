@@ -9,8 +9,13 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 for extension in gd pdo_sqlite sodium pcov xdebug; do
   php -r "exit(extension_loaded('$extension') ? 0 : 1);" || fail "PHP has no $extension"
 done
-mode="$(php -r 'echo ini_get("xdebug.mode");' 2>&1)"
-[ "$mode" = off ] || fail "Xdebug mode is '$mode', not off. PHP reads: $(php --ini | tr '\n' ' ')"
+# Xdebug is off: a PHP run prints no warning about a missing debugger. With
+# Xdebug off, ini_get() reads no mode at all, so the output is the test.
+noise="$(php -r '' 2>&1)"
+[ -z "$noise" ] || fail "a PHP run printed: $noise"
+# And the flag Eddy's `make debug` passes still turns step debugging on.
+debug="$(php -d xdebug.mode=debug -d xdebug.start_with_request=no -r 'echo implode(",", xdebug_info("mode"));' 2>&1)"
+[ "$debug" = debug ] || fail "-d xdebug.mode=debug gave the mode '$debug'"
 
 tools=(composer sqlite3 make chromium chromedriver cloudflared glab ahoy vale mise drupalorg)
 [ "${1:-}" = --base ] || tools+=(node npm gh claude)
