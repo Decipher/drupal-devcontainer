@@ -20,7 +20,7 @@ json:
 # ending in the check of every tool it installs.
 install:
   stage: install
-  image: mcr.microsoft.com/devcontainers/php:${PHP_VERSION}-bookworm
+  image: mcr.microsoft.com/devcontainers/php:${PHP_VERSION}-trixie
   parallel:
     matrix:
       - PHP_VERSION: ['8.3', '8.4', '8.5']
