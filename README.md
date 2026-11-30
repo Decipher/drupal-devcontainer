@@ -20,7 +20,7 @@ make test
 
 `make start` serves on 127.0.0.1, where the port forward connects, and `drush` is on the path once `make build` has built the site.
 
-`make start` also opens a [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/), and Eddy uses its `*.trycloudflare.com` address as the site URL. While the tunnel is up, anyone with that address can reach the site. Use test data only, and run `make stop` when you're done. To keep the site local, run `CLOUDFLARE_TUNNEL=0 make start`, or `export CLOUDFLARE_TUNNEL=0` for the whole session. A `.env` value doesn't turn it off, because the container's value wins.
+`make start` also opens a [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/), and Eddy uses its `*.trycloudflare.com` address as the site URL. The site is public at that address until `make stop` closes the tunnel. Use test data only. To keep the site local, run `CLOUDFLARE_TUNNEL=0 make start`, or `export CLOUDFLARE_TUNNEL=0` for the whole session. A `.env` value doesn't turn it off, because the container's value wins.
 
 DevPod clones the module with your machine's credentials, and the container doesn't keep them. For a private remote, sign in again inside it with `gh auth login` or `glab auth login` before you fetch or push.
 
