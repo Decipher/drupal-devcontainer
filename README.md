@@ -24,6 +24,45 @@ DevPod clones the module with your machine's credentials, and the container does
 
 There is one tag for each PHP version: `8.3`, `8.4` and `8.5`. Each is built for amd64 and arm64, and rebuilt every week.
 
+## Pull requests and merge requests
+
+VS Code's GitHub Pull Requests and GitLab Workflow extensions are both installed, and both find their host with no setting in the module.
+
+The pull request extension uses the remote called `origin`, `upstream` or `github`. Give the module's GitHub remote one of those names, and sign in from the extension's Accounts menu. `origin` suits a module cloned from GitHub, and `github` a clone from somewhere else.
+
+The extension shows a branch's pull request when the branch tracks the GitHub remote. In a clone from somewhere else, check the branch out from GitHub:
+
+```sh
+git fetch github
+git checkout --track github/<branch>
+```
+
+The GitLab extension picks a remote by its host, not its name. It uses a remote on an instance it has an account for. To give it a Drupal.org account, keep these two lines in a file on your machine:
+
+```sh
+GITLAB_WORKFLOW_INSTANCE_URL=https://git.drupalcode.org
+GITLAB_WORKFLOW_TOKEN=<your token>
+```
+
+Then pass the file when you start the container:
+
+```sh
+devpod up https://git.drupalcode.org/project/vale.git --id vale --ide vscode \
+  --devcontainer-image ghcr.io/decipher/drupal-devcontainer:8.3 \
+  --workspace-env-file ~/.config/drupal-devcontainer/drupalorg.env
+```
+
+The image doesn't hold a token. DevPod keeps the variables with the workspace, and anything in the container can read them. A token with the `read_api` scope lists and shows merge requests. A comment or an approval needs `api`.
+
+The instance's API is on `git.drupalcode.org`, so the extension skips a remote on `git.drupal.org`, Drupal.org's SSH address. It reads a remote's push URL as well as its fetch URL, so fetch from one and push to the other:
+
+```sh
+git remote set-url drupal https://git.drupalcode.org/project/vale.git
+git remote set-url --push drupal git@git.drupal.org:project/vale.git
+```
+
+The environment gives one account. Add another instance with **GitLab: Authenticate**, using a token with the `api` scope. When a repository has remotes on two instances it has accounts for, choose one with **GitLab: Select Project for Repository**.
+
 ## What it has
 
 - PHP with Composer and the extensions Drupal needs, `gd`, `pdo_sqlite` and `sodium` among them
@@ -34,7 +73,7 @@ There is one tag for each PHP version: `8.3`, `8.4` and `8.5`. Each is built for
 - `sqlite3`, `make`, Ahoy and mise
 - `gh`, `glab`, the [Drupal.org CLI](https://github.com/mglaman/drupalorg-cli) and `cloudflared`, for the tunnel Eddy opens with `CLOUDFLARE_TUNNEL=1`
 - Vale and Claude Code
-- VS Code extensions for PHP, Drupal, Twig, Xdebug and the linters
+- VS Code extensions for PHP, Drupal, Twig, Xdebug, the linters, and GitHub and GitLab
 
 `drupal-devcontainer-check` lists the versions, and checks that Chromium answers a WebDriver session.
 

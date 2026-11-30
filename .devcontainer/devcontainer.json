@@ -43,6 +43,7 @@
         "davidanson.vscode-markdownlint",
         "EditorConfig.EditorConfig",
         "github.vscode-github-actions",
+        "GitHub.vscode-pull-request-github",
         "gitlab.vscode-gitlab-workflow",
         "hverlin.mise-vscode",
         "ikappas.phpcs",
@@ -52,7 +53,14 @@
         "Stanislav.vscode-drupal",
         "streetsidesoftware.code-spell-checker",
         "xdebug.php-debug"
-      ]
+      ],
+      "settings": {
+        // The pull request extension looks only at origin and upstream by
+        // default. A module cloned from GitLab often keeps GitHub as a
+        // remote named github, so that name is looked at too. A name with
+        // no remote of that name is skipped.
+        "githubPullRequests.remotes": ["origin", "upstream", "github"]
+      }
     }
   },
   "remoteUser": "vscode"
