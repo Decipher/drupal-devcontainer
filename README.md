@@ -20,6 +20,8 @@ make test
 
 `make start` serves on 127.0.0.1, where the port forward connects, and `drush` is on the path once `make build` has built the site.
 
+`make start` also opens a [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/), and Eddy uses its `*.trycloudflare.com` address as the site URL. The site is public at that address until `make stop` closes the tunnel. Use test data only. To keep the site local, run `CLOUDFLARE_TUNNEL=0 make start`, or `export CLOUDFLARE_TUNNEL=0` for the whole session. A `.env` value doesn't turn it off, because the container's value wins.
+
 DevPod clones the module with your machine's credentials, and the container doesn't keep them. For a private remote, sign in again inside it with `gh auth login` or `glab auth login` before you fetch or push.
 
 There is one tag for each PHP version: `8.3`, `8.4` and `8.5`. Each is built for amd64 and arm64, and rebuilt every week.
@@ -71,7 +73,7 @@ The environment gives one account. Add another instance with **GitLab: Authentic
 - Chromium and its chromedriver, for FunctionalJavascript tests. Chromium runs headless, as a container has no screen
 - The global Composer plugin `mglaman/composer-drupal-lenient`, so a Drupal 12 build works while a dev dependency doesn't allow Drupal 12 yet
 - `sqlite3`, `make`, Ahoy and mise
-- `gh`, `glab`, the [Drupal.org CLI](https://github.com/mglaman/drupalorg-cli) and `cloudflared`, for the tunnel Eddy opens with `CLOUDFLARE_TUNNEL=1`
+- `gh`, `glab`, the [Drupal.org CLI](https://github.com/mglaman/drupalorg-cli) and `cloudflared`, for the tunnel `make start` opens
 - Vale and Claude Code
 - VS Code extensions for PHP, Drupal, Twig, Xdebug, the linters, and GitHub and GitLab
 
