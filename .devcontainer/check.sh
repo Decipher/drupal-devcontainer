@@ -6,7 +6,7 @@ set -euo pipefail
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-for extension in gd pdo_sqlite sodium pcov xdebug; do
+for extension in gd zip pdo_sqlite sodium pcov xdebug; do
   php -r "exit(extension_loaded('$extension') ? 0 : 1);" || fail "PHP has no $extension"
 done
 # Drupal 12 needs SQLite 3.45 or later, and PHP uses the system library.
@@ -32,6 +32,8 @@ done
 if [ "$(id -u)" != 0 ]; then
   composer global show mglaman/composer-drupal-lenient > /dev/null 2>&1 || fail "composer-drupal-lenient is not installed for $(id -un)"
   echo "composer-drupal-lenient: $(composer global show mglaman/composer-drupal-lenient 2>/dev/null | sed -n 's/^versions *: *//p')"
+  # docker-php-ext-install needs PHP_INI_DIR to enable what it builds.
+  [ -n "$PHP_INI_DIR" ] && [ "$(sudo -n printenv PHP_INI_DIR)" = "$PHP_INI_DIR" ] || fail "sudo does not keep PHP_INI_DIR"
 fi
 
 php --version | head -1
