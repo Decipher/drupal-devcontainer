@@ -67,7 +67,7 @@ The environment gives one account. Add another instance with **GitLab: Authentic
 
 ## What it has
 
-- PHP with Composer and the extensions Drupal needs, `gd`, `pdo_sqlite` and `sodium` among them
+- PHP with Composer and the extensions Drupal needs, `gd`, `zip`, `pdo_sqlite` and `sodium` among them. `sudo docker-php-ext-install` adds another
 - pcov for coverage, and Xdebug installed but off. Eddy's `make debug` turns it on
 - Node 22 with npm
 - Chromium and its chromedriver, for FunctionalJavascript tests. Chromium runs headless, as a container has no screen

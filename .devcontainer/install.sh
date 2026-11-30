@@ -27,23 +27,30 @@ ARCH="$(dpkg --print-architecture)"
 export DEBIAN_FRONTEND=noninteractive
 
 echo "==> System packages"
-# The image libraries are gd's. sqlite3 is the client drush uses for
+# The image libraries are gd's and zip's. sqlite3 is the client drush uses for
 # sql:cli. chromium and chromium-driver are found on PATH by Eddy's
 # browser-start, on amd64 and arm64: Google Chrome has no Linux arm64 build.
 apt-get update
 apt-get install -y --no-install-recommends \
-  libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev \
+  libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev libzip-dev \
   sqlite3 chromium chromium-driver make
 rm -rf /var/lib/apt/lists/*
 
 echo "==> PHP extensions"
-# Drupal core requires gd, which the base image leaves out. pcov is for the
-# coverage the module Makefiles collect.
+# Drupal core requires gd, and its archiver and many contrib modules need
+# zip. The base image leaves both out. pcov is for the coverage the module
+# Makefiles collect.
 docker-php-ext-configure gd --with-jpeg --with-freetype --with-webp
-docker-php-ext-install -j"$(nproc)" gd
+docker-php-ext-install -j"$(nproc)" gd zip
 pecl install pcov
 docker-php-ext-enable pcov
 rm -rf /tmp/pear
+
+# docker-php-ext-install writes its ini under PHP_INI_DIR, which sudo drops.
+# Kept, the container's user can add an extension with sudo.
+echo 'Defaults env_keep += "PHP_INI_DIR"' > /etc/sudoers.d/php-ini-dir
+chmod 0440 /etc/sudoers.d/php-ini-dir
+visudo -cf /etc/sudoers.d/php-ini-dir
 
 # The base image starts Xdebug on every PHP run, and each run then warns that
 # no debugger is listening. Off here, it is still installed: Eddy's
