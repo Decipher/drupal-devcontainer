@@ -76,6 +76,7 @@ The environment gives one account. Add another instance with **GitLab: Authentic
 - `gh`, `glab`, the [Drupal.org CLI](https://github.com/mglaman/drupalorg-cli) and `cloudflared`, for the tunnel `make start` opens
 - Vale and Claude Code
 - VS Code extensions for PHP, Drupal, Twig, Xdebug, the linters, and GitHub and GitLab
+- VS Code settings that keep the editor out of `build/` and `vendor/`, and stop git fetching in the background. Run `git fetch` yourself
 
 `drupal-devcontainer-check` lists the versions, and checks that Chromium answers a WebDriver session.
 

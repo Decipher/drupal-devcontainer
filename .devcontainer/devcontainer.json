@@ -64,7 +64,51 @@
         // default. A module cloned from GitLab often keeps GitHub as a
         // remote named github, so that name is looked at too. A name with
         // no remote of that name is skipped.
-        "githubPullRequests.remotes": ["origin", "upstream", "github"]
+        "githubPullRequests.remotes": ["origin", "upstream", "github"],
+        // Fetching in the background asks the SSH agent to sign for every
+        // repository, every few minutes. Fetch by hand instead.
+        "git.autofetch": false,
+        // A scaffolded module's build links back to the module, so following
+        // links walks the module twice, and the build once more inside it.
+        "search.followSymlinks": false,
+        "search.exclude": {
+          "**/build": true,
+          "**/vendor": true
+        },
+        "files.watcherExclude": {
+          "**/build/**": true,
+          "**/vendor/**": true,
+          "**/node_modules/**": true
+        },
+        "npm.exclude": ["**/build/**", "**/vendor/**"],
+        "cSpell.ignorePaths": [
+          "**/.git/**",
+          "**/node_modules/**",
+          "**/vendor/**",
+          "**/build/**"
+        ],
+        "python.analysis.exclude": [
+          "**/.git/**",
+          "**/node_modules/**",
+          "**/vendor/**",
+          "**/build/**"
+        ],
+        // Drupal core in the build stays indexed. The module's own link in
+        // the build is left out, as the module is indexed where it lives.
+        "intelephense.files.exclude": [
+          "**/.git/**",
+          "**/.svn/**",
+          "**/.hg/**",
+          "**/CVS/**",
+          "**/.DS_Store/**",
+          "**/.history/**",
+          "**/node_modules/**",
+          "**/bower_components/**",
+          "**/vendor/**/{Tests,tests}/**",
+          "**/vendor/**/vendor/**",
+          "**/build/web/modules/custom/**",
+          "**/build/web/themes/custom/**"
+        ]
       }
     }
   },
