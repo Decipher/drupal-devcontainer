@@ -21,7 +21,7 @@ MISE_VERSION=2026.11.14
 DRUPALORG_VERSION=0.16.0
 
 # renovate: datasource=packagist depName=mglaman/composer-drupal-lenient
-LENIENT_VERSION=2.0.0
+LENIENT_VERSION=2.0.2
 
 ARCH="$(dpkg --print-architecture)"
 export DEBIAN_FRONTEND=noninteractive
