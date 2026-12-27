@@ -12,7 +12,7 @@ CLOUDFLARED_VERSION=2026.11.2
 # renovate: datasource=gitlab-releases depName=gitlab-org/cli
 GLAB_VERSION=1.133.0
 # renovate: datasource=github-releases depName=ahoy-cli/ahoy
-AHOY_VERSION=3.0.2
+AHOY_VERSION=3.1.0
 # renovate: datasource=github-releases depName=vale-cli/vale
 VALE_VERSION=3.18.0
 # renovate: datasource=github-releases depName=jdx/mise
