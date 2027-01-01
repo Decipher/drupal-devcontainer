@@ -10,7 +10,7 @@ set -euo pipefail
 # renovate: datasource=github-releases depName=cloudflare/cloudflared
 CLOUDFLARED_VERSION=2026.11.2
 # renovate: datasource=gitlab-releases depName=gitlab-org/cli
-GLAB_VERSION=1.133.0
+GLAB_VERSION=1.141.0
 # renovate: datasource=github-releases depName=ahoy-cli/ahoy
 AHOY_VERSION=3.0.2
 # renovate: datasource=github-releases depName=vale-cli/vale
