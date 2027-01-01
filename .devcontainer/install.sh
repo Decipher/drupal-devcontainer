@@ -8,7 +8,7 @@ set -euo pipefail
 
 # Renovate keeps these up to date.
 # renovate: datasource=github-releases depName=cloudflare/cloudflared
-CLOUDFLARED_VERSION=2026.11.2
+CLOUDFLARED_VERSION=2026.12.2
 # renovate: datasource=gitlab-releases depName=gitlab-org/cli
 GLAB_VERSION=1.133.0
 # renovate: datasource=github-releases depName=ahoy-cli/ahoy
